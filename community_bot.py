@@ -16,14 +16,16 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from calculator import calculate_total, calculate_max_bid
 from car_rating import rate_car, format_car_rating
 from risk_assessment import format_risk_assessment
+from presentation import report, HELP_EN, COSTS
+from catalogs import read_rows, MAX_ROWS, MAX_CATALOG_BYTES
 
-MAX_CATALOG_BYTES = 2 * 1024 * 1024
-MAX_ROWS = 1000
 MAX_TEXT = 250
 MAX_RESULTS = 15
 HELP = '''Команды:
 /cars [поиск] [--max-km 150000] [--run-drive] — каталог
+/compare ID ID [ID ID] — сравнение
 /car ID — оценка автомобиля и рисков
+/route страна порт доставка_США фрахт расходы_порта доставка_до_дома
 /calc цена комиссия доставка_США фрахт порт доставка_до_дома таможня ремонт прочее комиссия_%
 /maxbid бюджет комиссия комиссия_% доставка_США фрахт порт доставка_до_дома таможня ремонт прочее
 Все суммы вводятся в одной валюте. Оценка предварительная.'''
@@ -88,29 +90,29 @@ class Catalog:
         return result
 
 
-def load_catalog(path):
-    with Path(path).open('rb') as f:
-        raw = f.read(MAX_CATALOG_BYTES + 1)
-    if len(raw) > MAX_CATALOG_BYTES:
-        raise ValueError('Слишком большой каталог')
-    return Catalog(json.loads(raw))
+def load_catalog(path, reader=read_rows):
+    """Trusted adapters supply raw rows. All sources share validation."""
+    return Catalog(reader(path))
 
 
 class BotCommands:
-    def __init__(self, catalog):
+    def __init__(self, catalog, lang='ru'):
         self.catalog = catalog
+        self.en = lang == 'en'
+        self.help = HELP_EN if self.en else HELP
 
     def handle(self, text):
+        en = self.en
         if not isinstance(text, str) or len(text) > 1024:
-            return 'Ошибка: слишком длинная команда'
+            return 'Error: command too long' if en else 'Ошибка: слишком длинная команда'
         try:
             words = shlex.split(text)
             if not words:
-                return HELP
+                return self.help
             command, *args = words
             command = command.lower()
             if command in ('/start','/help'):
-                return HELP
+                return self.help
             if command == '/cars':
                 search = []; max_km = None; run_drive = False
                 while args:
@@ -124,29 +126,41 @@ class BotCommands:
                         raise ValueError('неизвестный фильтр')
                     else: search.append(arg)
                 rows = self.catalog.find(' '.join(search),max_km,run_drive)
-                if not rows: return 'Нет подходящих автомобилей.'
-                result = [f'Найдено: {len(rows)} (показано {min(len(rows),MAX_RESULTS)})']
+                if not rows: return 'No matches.' if en else 'Нет подходящих автомобилей.'
+                result = [f'Found: {len(rows)} (showing {min(len(rows),MAX_RESULTS)})' if en else f'Найдено: {len(rows)} (показано {min(len(rows),MAX_RESULTS)})']
                 for car in rows[:MAX_RESULTS]:
                     km = car.get('_mileage_km'); rating = rate_car(car)['score']
-                    result.append(f"{car['id']} | {car['title'][:140]} | {int(km) if km is not None else '—'} км | {rating if rating is not None else '—'}/100")
+                    result.append(f"{car['id']} | {car['title'][:140]} | {int(km) if km is not None else '—'} {'km' if en else 'км'} | {rating if rating is not None else '—'}/100")
                 return '\n'.join(result)
-            if command == '/car':
-                if len(args)!=1 or args[0] not in self.catalog.rows:
-                    raise ValueError('укажите ID из /cars')
-                car = self.catalog.rows[args[0]]
-                return '\n'.join([f"{car['id']} | {car['title']}", format_car_rating(rate_car(car)),format_risk_assessment(car)])
+            if command in ('/car', '/compare'):
+                valid_count = len(args) == 1 if command == '/car' else 2 <= len(args) <= 4
+                if not valid_count or len(set(args)) != len(args) or any(k not in self.catalog.rows for k in args):
+                    raise ValueError('Invalid selection')
+                if not en and command == '/car':
+                    car = self.catalog.rows[args[0]]
+                    return '\n'.join([f"{car['id']} | {car['title']}", format_car_rating(rate_car(car)), format_risk_assessment(car)])
+                note = ('Preliminary scores only. Risk points are not probabilities. Inspect before buying.'
+                        if en else 'Оценка предварительная. Баллы риска не означают вероятность. Нужен осмотр.')
+                return '\n\n'.join([*(report(self.catalog.rows[k], en) for k in args), note])
+            if command == '/route':
+                if len(args) != 6 or not all(v.strip() and v.isprintable() for v in args[:2]):
+                    raise ValueError('Invalid route')
+                country, port = args[:2]
+                shipping = sum(nonnegative(v) for v in args[2:])
+                label = 'Shipping only' if en else 'Только доставка'
+                return f"US → {port} → {country} | {label}: {shipping:.2f}"
             if command in ('/calc','/maxbid'):
                 if len(args)!=10: raise ValueError('необходимо 10 значений; /help')
                 values = [nonnegative(a) for a in args]
                 if command == '/calc':
                     result=calculate_total(*values)
-                    return '\n'.join([*(f'{k}: {v:.2f}' for k,v in result['expenses'].items()), f"Итого: {result['total']:.2f}"])
+                    return '\n'.join([*(f'{COSTS[k] if en else k}: {v:.2f}' for k,v in result['expenses'].items()), f"{'Total' if en else 'Итого'}: {result['total']:.2f}"])
                 result=calculate_max_bid(*values)
-                if not result['feasible']: return 'Фиксированные расходы превышают бюджет.'
-                return f"Максимальная ставка: {result['max_bid']:.2f}\nИтого: {result['total_at_max_bid']:.2f}"
-            return HELP
+                if not result['feasible']: return 'Fixed costs exceed budget.' if en else 'Фиксированные расходы превышают бюджет.'
+                return f"{'Maximum bid' if en else 'Максимальная ставка'}: {result['max_bid']:.2f}\n{'Total' if en else 'Итого'}: {result['total_at_max_bid']:.2f}"
+            return self.help
         except (ValueError, OverflowError):
-            return 'Ошибка: проверьте параметры команды. /help'
+            return 'Error: check arguments. /help' if en else 'Ошибка: проверьте параметры команды. /help'
 
 
 class TelegramAdapter:
@@ -219,9 +233,14 @@ def main(argv=None):
     p=argparse.ArgumentParser(description='SANTEH AUTO BOT Community Edition')
     p.add_argument('--catalog',default=str(Path(__file__).parent/'examples'/'catalog.json'))
     mode=p.add_mutually_exclusive_group();mode.add_argument('--command');mode.add_argument('--telegram',action='store_true')
+    p.add_argument('--lang', choices=('en', 'ru'), default='ru')
+    mode.add_argument('--web', action='store_true')
     args=p.parse_args(argv)
     try:
-        commands=BotCommands(load_catalog(args.catalog))
+        commands=BotCommands(load_catalog(args.catalog), args.lang)
+        if args.web:
+            from web_demo import serve
+            return serve(commands.catalog, args.lang)
         if args.telegram:
             owner=os.environ.get('TELEGRAM_ALLOWED_USER_ID','')
             if not re.fullmatch(r'[1-9][0-9]{0,18}',owner): raise ValueError('Настройте TELEGRAM_ALLOWED_USER_ID')
@@ -229,9 +248,12 @@ def main(argv=None):
             run_telegram(commands,int(owner),transport)
         elif args.command is not None: print(commands.handle(args.command))
         else:
-            print(HELP)
+            print(commands.help)
             for line in sys.stdin: print(commands.handle(line.strip()))
     except (OSError,ValueError,RuntimeError) as e:
+        if args.lang == 'en':
+            print('Startup failed. Check the catalog, optional XLSX dependency, port or Telegram settings.', file=sys.stderr)
+            return 1
         print(f'Не удалось запустить: {e}',file=sys.stderr);return 1
     except KeyboardInterrupt:
         return 0

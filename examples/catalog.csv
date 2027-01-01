@@ -1,0 +1,4 @@
+id,title,year,_mileage_km,start_code,primary_damage
+DEMO-1,Example Sedan,2020,60000,Run & Drive,Minor dents
+DEMO-2,Example SUV,2018,120000,Stationary,Flood
+DEMO-3,Example Wagon,2019,,,Front end

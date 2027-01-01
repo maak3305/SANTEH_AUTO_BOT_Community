@@ -1,4 +1,14 @@
-# Verification report — Community Edition release candidate
+# Verification report
+
+## 0.2.0 candidate
+
+Python 3.12.16 on Linux. All 52 tests passed with openpyxl 3.1.5.
+With site packages disabled, 51 passed and the optional Excel test skipped.
+The HTTP test starts a temporary loopback server and requests HTML and JSON.
+The Docker recipe and CircleCI configuration were checked locally without
+building an image or running hosted CI. No live Telegram calls.
+
+## 0.1.0
 
 - Python 3.12 standard library; 45 unit tests passed (33 copied core unit cases, 12 new command/catalog/access/transport cases).
 - Offline sample commands tested: `/cars`, `/car`, `/calc`, `/maxbid`; missing Telegram environment configuration fails closed.

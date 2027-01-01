@@ -1,6 +1,6 @@
 # SANTEH Auto Bot — Community Edition
 
-A standalone vehicle-auction screening assistant derived from the SANTEH_AUTO_BOT project. This edition uses an offline, user-supplied JSON catalog; it has no dependency on the maintainer's Telegram, Apify, Gemini, Cloudflare or GitHub credentials. The command engine runs locally, or responds to its own Telegram owner when explicitly enabled.
+A standalone vehicle-auction screening assistant derived from the SANTEH_AUTO_BOT project. This edition uses an offline, user-supplied JSON, CSV or XLSX catalog; it has no dependency on the maintainer's Telegram, Apify, Gemini, Cloudflare or GitHub credentials. The command engine runs locally, or responds to its own Telegram owner when explicitly enabled.
 
 **Status:** Early public release (MIT). This is an independently runnable edition, not a hosted service. The original production system is separate. External usage has not yet been established. Start with the synthetic offline catalog below.
 
@@ -13,9 +13,10 @@ git clone https://github.com/maak3305/SANTEH_AUTO_BOT_Community.git
 cd SANTEH_AUTO_BOT_Community
 ```
 
-Run the following examples (commands and output are currently in Russian):
+Russian is the default. Use `--lang en` for English in the terminal, Telegram and the web demo.
 
 ```sh
+python community_bot.py --lang en --command '/compare DEMO-1 DEMO-2'
 python community_bot.py --command '/cars'
 python community_bot.py --command '/cars --max-km 80000 --run-drive'
 python community_bot.py --command '/car DEMO-1'
@@ -25,11 +26,51 @@ python community_bot.py --command '/maxbid 15000 500 3 300 1000 400 600 5000 100
 
 All examples use invented vehicles and sample cost inputs. No network request is performed unless Telegram mode is explicitly selected. Run `python community_bot.py` for interactive terminal mode. All numeric costs must use the same currency. Cost component names reflect the original import route; customs and repair figures are supplied by the user, not computed from assumed legal privileges or tariff tables.
 
+## Try the web demo
+
+Run `python community_bot.py --web --lang en` and open [the local dashboard](http://127.0.0.1:8765/).
+Filter by title or Run & Drive. The page shows the first 30 matches. Compare condition
+with coverage, especially when mileage or damage information is missing.
+The read-only JSON endpoint [GET /api/cars?q=sedan&lang=en](http://127.0.0.1:8765/api/cars?q=sedan&lang=en)
+returns all matches. Add `&drive=1` for Run & Drive. A missing score is null.
+The server listens on loopback. Local processes can read the loaded catalog.
+Use synthetic examples on shared machines. Stop with Ctrl+C.
+
+## Compare routes
+
+```sh
+python community_bot.py --lang en --command '/route Poland Gdansk 250 950 200 150'
+python community_bot.py --lang en --command '/route Belarus Klaipeda 250 1000 400 600'
+```
+
+The example totals are 1,550 and 2,250 using invented quotes. Enter the destination
+country, port, US transport, freight, port handling and final delivery. Quote names
+with spaces. The route labels do not select tariffs. Enter current quotes for each
+route. Use the same four amounts individually in /calc to avoid double counting.
+
+## Docker CLI
+
+```sh
+docker build -t santeh-community .
+docker run --rm --network none santeh-community
+docker run --rm --network none santeh-community --lang en --command '/compare DEMO-1 DEMO-2'
+```
+
+The image runs as a non-root user and includes the synthetic JSON example.
+Use the host Python instructions for the web demo and optional Excel reader.
+
 ## Use your own catalog
 
 `python community_bot.py --catalog local-data/my-catalog.json --command '/cars sedan'`
 
 Provide a JSON list of up to 1,000 objects (maximum 2 MiB). Each object has a unique `id`, a `title`, and optionally `year`, `_mileage_km` (kilometres), `start_code`, `primary_damage` and `loss_type`. Unknown fields are ignored. Missing mileage is not considered a match for a maximum-mileage filter. Only source data you have permission to use should be imported. Never commit your private catalog or production state; the sample `examples/catalog.json` is synthetic.
+
+For CSV use [the example header](examples/catalog.csv), UTF-8 and comma separators.
+Try `python community_bot.py --catalog examples/catalog.csv --lang en --command '/cars'`.
+For trusted local Excel workbooks install `python -m pip install -r requirements-excel.txt`
+and pass `--catalog local-data/cars.xlsx`. Use the first worksheet with the same headers,
+text IDs and plain values. Formulas and cell errors are rejected. Keep both table formats
+within 32 columns and 1,000 data rows. See [development](DEVELOPMENT.md) for custom sources.
 
 ## Optional Telegram mode
 
