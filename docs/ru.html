@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Калькулятор ставки и расходов на авто из США | SANTEH Auto</title>
+<meta name="description" content="Рассчитайте максимальную ставку на авто из США с учётом комиссии, доставки, таможни и ремонта. Сравните два маршрута и загрузите лоты из CSV или JSON.">
+<link rel="canonical" href="https://maak3305.github.io/SANTEH_AUTO_BOT_Community/ru.html">
+<link rel="alternate" hreflang="en" href="https://maak3305.github.io/SANTEH_AUTO_BOT_Community/">
+<link rel="alternate" hreflang="ru" href="https://maak3305.github.io/SANTEH_AUTO_BOT_Community/ru.html">
+<link rel="alternate" hreflang="x-default" href="https://maak3305.github.io/SANTEH_AUTO_BOT_Community/">
+<link rel="icon" type="image/png" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:url" content="https://maak3305.github.io/SANTEH_AUTO_BOT_Community/ru.html">
+<meta property="og:title" content="Калькулятор ставки и расходов на авто из США | SANTEH Auto">
+<meta property="og:description" content="Рассчитайте максимальную ставку на авто из США с учётом комиссии, доставки, таможни и ремонта. Сравните два маршрута и загрузите лоты из CSV или JSON.">
+<meta property="og:image" content="https://maak3305.github.io/SANTEH_AUTO_BOT_Community/preview.png">
+<meta property="og:image:width" content="1270">
+<meta property="og:image:height" content="760">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"SANTEH Auto","url":"https://maak3305.github.io/SANTEH_AUTO_BOT_Community/ru.html",
+"description":"Рассчитайте максимальную ставку на авто из США с учётом комиссии, доставки, таможни и ремонта. Сравните два маршрута и загрузите лоты из CSV или JSON.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any",
+"inLanguage":["en","ru"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css?v=3.1">
+<script defer src="catalog.js?v=3"></script>
+<script defer src="app.js?v=3.1"></script>
+</head>
+<body>
+<header><nav>
+<a class="brand" href="ru.html"><svg width="35" height="32" viewBox="0 0 35 32" aria-hidden="true"><path fill="#c6f568" d="M10 2h24l-5 8H5L0 18h20l-3 4H5l-5 8h23l10-16H13l2-4H5z"/></svg>SANTEH <em>AUTO</em></a>
+<div class="tools"><a id="lang" href="./" hreflang="en">EN</a><a href="https://github.com/maak3305/SANTEH_AUTO_BOT_Community">GitHub ↗</a></div>
+</nav></header>
+<main>
+<div class="intro">
+<div><small>COMMUNITY EDITION &nbsp; / &nbsp; v0.3.0</small>
+<h1 data-en="Compare lots and calculate your bid">Сравнение лотов и расчёт ставки</h1>
+<p data-en="Try the samples or compare your own lots. Your file stays on this device.">Сравни примеры или загрузи свой каталог. Файл остаётся на устройстве.</p></div>
+<label class="switch"><input type="checkbox" id="drive"> Run &amp; Drive <span id="count"></span></label>
+</div>
+<div class="toolbar">
+<button id="open" class="action" data-en="Import CSV / JSON">Загрузить CSV / JSON</button>
+<input hidden type="file" id="file" accept=".csv,.json">
+<a href="sample.csv" download data-en="Sample CSV">Образец CSV</a>
+<button id="demo" data-en="Samples">Примеры</button>
+<button id="stars" aria-pressed="false" data-en="★ Favorites">★ Избранное</button>
+<button id="clear" data-en="Clear favorites">Очистить избранное</button>
+</div>
+<p id="status" role="status"></p>
+<noscript>Enable JavaScript to run this demo. Включите JavaScript для запуска демо.</noscript>
+<section id="cars" aria-label="Лоты"></section>
+<div id="pager" class="toolbar"><button id="back" aria-label="Назад">←</button><span id="page"></span><button id="next" aria-label="Далее">→</button></div>
+<details><summary data-en="How should I read the scores?">Что означают баллы и полнота данных?</summary>
+<p data-en="Condition uses only known criteria. Coverage is the share of six criteria present. Flags are keyword matches. Verify them against the original listing. Risk is assessed separately. Unknown risk does not mean safe. Photos were not assessed. Inspect before buying.">Оценка учитывает только известные параметры. Полнота показывает долю известных параметров из шести. Метки указывают на ключевые слова в описании, их нужно проверить. Риск оценивается отдельно. «Неизвестен» не означает, что автомобиль безопасен. Фото не анализировались. Перед покупкой нужен осмотр.</p></details>
+<div class="line report"><h2 id="lotTitle"></h2><button id="pdf" class="action" data-en="Print / PDF">Печать / PDF</button></div>
+<section class="calc">
+<div class="edit">
+<div class="line"><h2 data-en="Bid calculator">Расчёт ставки</h2><button id="reset" data-en="Reset">Сбросить</button></div>
+<p data-en="Sample amounts in USD. Adjust the figures for your route.">Пример в долларах США. Измени суммы под свой маршрут.</p>
+<div id="fields"></div>
+</div>
+<div class="result">
+<div class="line"><small id="selection"></small><span>USD</span></div>
+<div aria-live="polite">
+<p data-en="Maximum bid">Максимальная ставка</p>
+<strong id="bid"></strong>
+<p id="message"></p>
+<div class="line subtotal"><span data-en="Total at your bid">Итого при указанной ставке</span><b id="total"></b></div>
+<div class="line"><span id="balanceLabel"></span><b id="balance"></b></div>
+</div></div>
+</section>
+<section class="analysis">
+<div><h2 data-en="Cost breakdown">Расходы</h2><div id="chart"></div></div>
+<div><h2 data-en="Compare routes">Сравнение маршрутов</h2>
+<p data-en="Sample USD quotes. Enter shipping including port charges and customs for each destination.">Примеры в USD. Укажи доставку с портом и таможню для каждого направления.</p>
+<div id="routes"></div><p id="difference" aria-live="polite"></p></div></section>
+<p class="note" data-en="Default amounts are fictional. Starred records are saved in this browser. Enter your own customs and repair estimates. Calculations stay in your browser. This demo never places bids.">Суммы по умолчанию вымышлены. Избранные карточки хранятся в этом браузере. Таможня и ремонт вводятся вручную. Расчёты остаются в браузере. Демо не делает ставок.</p>
+<article class="guide">
+<h2 data-en="How to calculate a maximum car auction bid">Как рассчитать максимальную ставку на авто из США</h2>
+<p data-en="Subtract the fixed auction fee, shipping including port charges, customs, repairs and other expenses from your budget. For a percentage fee on the winning bid, divide the remainder by one plus the fee rate as a decimal.">Вычти из бюджета фиксированный сбор, доставку с портовыми расходами, таможню, ремонт и прочие затраты. Если аукцион берёт ещё и процент со ставки, раздели остаток на единицу плюс ставку комиссии в долях.</p>
+<h3 data-en="Example with a $15,000 budget">Пример с бюджетом 15 000 долларов</h3>
+<p data-en="With a $500 fixed fee, $2,300 shipping, $5,000 customs and $1,000 repairs, you have $6,200 left for the car and percentage fee. At 3%, the maximum bid is $6,019.42. The remaining $180.58 covers the fee.">Для примера возьмём сбор 500 $, доставку 2 300 $, таможню 5 000 $ и ремонт 1 000 $. Остаётся 6 200 $ на ставку и комиссию. При комиссии 3% максимальная ставка составит 6 019,42 $. Ещё 180,58 $ уйдёт на комиссию.</p>
+<p data-en="Enter your own quotes. If the auction uses tiered fees, check the fee at the calculated bid. To compare import routes, enter separate shipping and customs estimates for each destination.">Введи актуальные суммы для своего лота. Если комиссия меняется в зависимости от цены, проверь её для полученной ставки. Для сравнения маршрутов укажи стоимость доставки и таможни отдельно для каждого направления.</p>
+</article>
+<footer><span>© SANTEH Auto · MIT</span><a id="feedback" href="https://github.com/maak3305/SANTEH_AUTO_BOT_Community/issues/new?title=Demo%20feedback&amp;body=Please%20omit%20all%20personal%20data.%0A%0AWhat%20was%20unclear%3F%0A" data-en="Give feedback ↗">Оставить отзыв ↗</a>
+<a href="https://github.com/maak3305/SANTEH_AUTO_BOT_Community/releases/latest" data-en="Get the full toolkit ↗">Скачать проект ↗</a></footer>
+</main></body></html>

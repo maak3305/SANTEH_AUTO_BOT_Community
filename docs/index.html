@@ -3,22 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SANTEH Auto · Auction lot comparison</title>
-<meta name="description" content="Compare your own auction cars and estimate your maximum bid. Free, bilingual, no account required.">
+<title>Car auction bid calculator and import costs | SANTEH Auto</title>
+<meta name="description" content="Estimate your maximum auction bid after fees, shipping, customs and repairs. Compare two routes and import CSV or JSON files in your browser.">
+<link rel="canonical" href="https://maak3305.github.io/SANTEH_AUTO_BOT_Community/">
+<link rel="alternate" hreflang="en" href="https://maak3305.github.io/SANTEH_AUTO_BOT_Community/">
+<link rel="alternate" hreflang="ru" href="https://maak3305.github.io/SANTEH_AUTO_BOT_Community/ru.html">
+<link rel="alternate" hreflang="x-default" href="https://maak3305.github.io/SANTEH_AUTO_BOT_Community/">
+<link rel="icon" type="image/png" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://maak3305.github.io/SANTEH_AUTO_BOT_Community/">
+<meta property="og:title" content="Car auction bid calculator and import costs | SANTEH Auto">
+<meta property="og:description" content="Estimate your maximum auction bid after fees, shipping, customs and repairs. Compare two routes and import CSV or JSON files in your browser.">
+<meta property="og:image" content="https://maak3305.github.io/SANTEH_AUTO_BOT_Community/preview.png">
+<meta property="og:image:width" content="1270">
+<meta property="og:image:height" content="760">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"SANTEH Auto","url":"https://maak3305.github.io/SANTEH_AUTO_BOT_Community/",
+"description":"Estimate your maximum auction bid after fees, shipping, customs and repairs. Compare two routes and import CSV or JSON files in your browser.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any",
+"inLanguage":["en","ru"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
 <meta name="referrer" content="no-referrer">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=3.1">
 <script defer src="catalog.js?v=3"></script>
-<script defer src="app.js?v=3"></script>
+<script defer src="app.js?v=3.1"></script>
 </head>
 <body>
 <header><nav>
 <a class="brand" href="./"><svg width="35" height="32" viewBox="0 0 35 32" aria-hidden="true"><path fill="#c6f568" d="M10 2h24l-5 8H5L0 18h20l-3 4H5l-5 8h23l10-16H13l2-4H5z"/></svg>SANTEH <em>AUTO</em></a>
-<div class="tools"><button id="lang">RU</button><a href="https://github.com/maak3305/SANTEH_AUTO_BOT_Community">GitHub ↗</a></div>
+<div class="tools"><a id="lang" href="ru.html" hreflang="ru">RU</a><a href="https://github.com/maak3305/SANTEH_AUTO_BOT_Community">GitHub ↗</a></div>
 </nav></header>
 <main>
 <div class="intro">
 <div><small>COMMUNITY EDITION &nbsp; / &nbsp; v0.3.0</small>
-<h1 data-ru="Сравнение лотов">Compare auction lots</h1>
+<h1 data-ru="Сравнение лотов и расчёт ставки">Compare lots and calculate your bid</h1>
 <p data-ru="Сравни примеры или загрузи свой каталог. Файл остаётся на устройстве.">Try the samples or compare your own lots. Your file stays on this device.</p></div>
 <label class="switch"><input type="checkbox" id="drive"> Run &amp; Drive <span id="count"></span></label>
 </div>
@@ -59,6 +78,13 @@
 <p data-ru="Примеры в USD. Укажи доставку с портом и таможню для каждого направления.">Sample USD quotes. Enter shipping including port charges and customs for each destination.</p>
 <div id="routes"></div><p id="difference" aria-live="polite"></p></div></section>
 <p class="note" data-ru="Суммы по умолчанию вымышлены. Избранные карточки хранятся в этом браузере. Таможня и ремонт вводятся вручную. Расчёты остаются в браузере. Демо не делает ставок.">Default amounts are fictional. Starred records are saved in this browser. Enter your own customs and repair estimates. Calculations stay in your browser. This demo never places bids.</p>
+<article class="guide">
+<h2 data-ru="Как рассчитать максимальную ставку на авто из США">How to calculate a maximum car auction bid</h2>
+<p data-ru="Вычти из бюджета фиксированный сбор, доставку с портовыми расходами, таможню, ремонт и прочие затраты. Если аукцион берёт ещё и процент со ставки, раздели остаток на единицу плюс ставку комиссии в долях.">Subtract the fixed auction fee, shipping including port charges, customs, repairs and other expenses from your budget. For a percentage fee on the winning bid, divide the remainder by one plus the fee rate as a decimal.</p>
+<h3 data-ru="Пример с бюджетом 15 000 долларов">Example with a $15,000 budget</h3>
+<p data-ru="Для примера возьмём сбор 500 $, доставку 2 300 $, таможню 5 000 $ и ремонт 1 000 $. Остаётся 6 200 $ на ставку и комиссию. При комиссии 3% максимальная ставка составит 6 019,42 $. Ещё 180,58 $ уйдёт на комиссию.">With a $500 fixed fee, $2,300 shipping, $5,000 customs and $1,000 repairs, you have $6,200 left for the car and percentage fee. At 3%, the maximum bid is $6,019.42. The remaining $180.58 covers the fee.</p>
+<p data-ru="Введи актуальные суммы для своего лота. Если комиссия меняется в зависимости от цены, проверь её для полученной ставки. Для сравнения маршрутов укажи стоимость доставки и таможни отдельно для каждого направления.">Enter your own quotes. If the auction uses tiered fees, check the fee at the calculated bid. To compare import routes, enter separate shipping and customs estimates for each destination.</p>
+</article>
 <footer><span>© SANTEH Auto · MIT</span><a id="feedback" href="https://github.com/maak3305/SANTEH_AUTO_BOT_Community/issues/new?title=Demo%20feedback&amp;body=Please%20omit%20all%20personal%20data.%0A%0AWhat%20was%20unclear%3F%0A" data-ru="Оставить отзыв ↗">Give feedback ↗</a>
 <a href="https://github.com/maak3305/SANTEH_AUTO_BOT_Community/releases/latest" data-ru="Скачать проект ↗">Get the full toolkit ↗</a></footer>
 </main></body></html>

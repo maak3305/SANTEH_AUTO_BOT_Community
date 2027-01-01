@@ -84,3 +84,8 @@ nav{height:36px}.calc,.analysis{display:block;border:none;margin:0;padding:0}
 .bar{min-height:0;margin:3px 0}.analysis h2,h2{font-size:18px;margin:5px 0}#bid{font-size:24px}
 .note{margin:5px 0}.analysis>div{break-inside:avoid}
 }
+
+.guide{max-width:780px;margin:32px 0}
+.guide p{margin:10px 0;line-height:1.65}
+.guide h3{margin:18px 0 0}
+@media print{.guide{display:none}}
