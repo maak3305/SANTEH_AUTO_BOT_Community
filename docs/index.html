@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SANTEH Auto · Auction lot comparison</title>
+<meta name="description" content="Compare three sample auction cars and estimate your maximum bid. Free, bilingual, no account required.">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><nav>
+<a class="brand" href="./"><svg width="35" height="32" viewBox="0 0 35 32" aria-hidden="true"><path fill="#c6f568" d="M10 2h24l-5 8H5L0 18h20l-3 4H5l-5 8h23l10-16H13l2-4H5z"/></svg>SANTEH <em>AUTO</em></a>
+<div class="tools"><button id="lang">RU</button><a href="https://github.com/maak3305/SANTEH_AUTO_BOT_Community">GitHub ↗</a></div>
+</nav></header>
+<main>
+<div class="intro">
+<div><small>COMMUNITY EDITION &nbsp; / &nbsp; <span data-ru="ДЕМО">LIVE DEMO</span></small>
+<h1 data-ru="Сравнение лотов">Compare auction lots</h1>
+<p data-ru="Выбери один из трёх вымышленных лотов и проверь, хватит ли бюджета.">Choose one of three fictional lots to see how far your budget goes.</p></div>
+<label class="switch"><input type="checkbox" id="drive"> Run &amp; Drive <span id="count"></span></label>
+</div>
+<noscript>Enable JavaScript to run this demo. Включите JavaScript для запуска демо.</noscript>
+<section id="cars" aria-label="Lots"></section>
+<details><summary data-ru="Что означают баллы и полнота данных?">How should I read the scores?</summary>
+<p data-ru="Оценка учитывает только известные параметры. У седана и внедорожника известны 4 из 6, у универсала — 2 из 6. Риск оценивается отдельно. «Неизвестен» не означает, что автомобиль безопасен. Фото не анализировались. Перед покупкой нужен осмотр.">Condition uses only known criteria. Four of six are available for the sedan and SUV, two for the wagon. Risk is assessed separately. Unknown risk does not mean safe. Photos were not assessed. Inspect before buying.</p></details>
+<section class="calc">
+<div class="edit">
+<div class="line"><h2 data-ru="Расчёт ставки">Bid calculator</h2><button id="reset" data-ru="Сбросить">Reset</button></div>
+<p data-ru="Пример в долларах США. Измени суммы под свой маршрут.">Sample amounts in USD. Adjust the figures for your route.</p>
+<div id="fields"></div>
+</div>
+<div class="result">
+<div class="line"><small id="selection"></small><span>USD</span></div>
+<div aria-live="polite">
+<p data-ru="Максимальная ставка">Maximum bid</p>
+<strong id="bid"></strong>
+<p id="message"></p>
+<div class="line subtotal"><span data-ru="Итого при указанной ставке">Total at your bid</span><b id="total"></b></div>
+<div class="line"><span id="balanceLabel"></span><b id="balance"></b></div>
+</div></div>
+</section>
+<p class="note" data-ru="Ставки и расходы вымышлены. Таможня и ремонт вводятся вручную. Расчёты остаются в браузере. Демо не делает ставок.">Bids and costs are fictional. Enter your own customs and repair estimates. Calculations stay in your browser. This demo never places bids.</p>
+<footer><span>© SANTEH Auto · MIT</span><a id="feedback" href="https://github.com/maak3305/SANTEH_AUTO_BOT_Community/issues/new?title=Demo%20feedback&amp;body=Please%20omit%20all%20personal%20data.%0A%0AWhat%20was%20unclear%3F%0A" data-ru="Оставить отзыв ↗">Give feedback ↗</a>
+<a href="https://github.com/maak3305/SANTEH_AUTO_BOT_Community/releases/latest" data-ru="Скачать проект ↗">Get the full toolkit ↗</a></footer>
+</main></body></html>
