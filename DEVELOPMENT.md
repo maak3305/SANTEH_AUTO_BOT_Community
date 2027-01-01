@@ -29,6 +29,6 @@ See [contributing](CONTRIBUTING.md) and [security](SECURITY.md).
 ## Release checklist
 
 1. Review the diff, test both dependency profiles and inspect CI on the proposed commit.
-2. Build the image and run the README examples. Check that the build context excludes local data.
+2. Run `sh scripts/check-docker.sh` to build and test the CLI image with networking disabled at runtime. Check that the build context excludes local data.
 3. Record results in TEST_REPORT.md and update CHANGELOG.md.
 4. After merge, create a GitHub Release from the verified main commit, tag it with the version and include limitations.

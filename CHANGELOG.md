@@ -2,6 +2,7 @@
 
 ## 0.2.0 — unreleased
 
+- Filter and score only affirmative Run and Drive codes. Negated descriptions no longer earn start points.
 - English and Russian commands, side-by-side catalog cards, read-only local JSON API.
 - CSV and optional XLSX imports, custom reader interface, comparison of up to four IDs.
 - Shipping estimates from user-supplied quotes for different destinations.

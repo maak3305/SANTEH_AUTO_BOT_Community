@@ -14,7 +14,7 @@ from urllib.error import URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from calculator import calculate_total, calculate_max_bid
-from car_rating import rate_car, format_car_rating
+from car_rating import rate_car, format_car_rating, is_run_drive
 from risk_assessment import format_risk_assessment
 from presentation import report, HELP_EN, COSTS
 from catalogs import read_rows, MAX_ROWS, MAX_CATALOG_BYTES
@@ -84,7 +84,7 @@ class Catalog:
             km = car.get('_mileage_km')
             if max_km is not None and (km is None or km > max_km):
                 continue
-            if run_drive and not ('run' in car.get('start_code','').lower() and 'drive' in car.get('start_code','').lower()):
+            if run_drive and not is_run_drive(car.get('start_code')):
                 continue
             result.append(car)
         return result

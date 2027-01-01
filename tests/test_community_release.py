@@ -8,6 +8,7 @@ import unittest
 
 from community_bot import Catalog, BotCommands, load_catalog
 from web_demo import local_server
+from car_rating import rate_car
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO = load_catalog(ROOT / 'examples/catalog.json')
@@ -28,6 +29,18 @@ class ReleaseTests(unittest.TestCase):
                 self.assertIn(part, result)
                 self.assertNotRegex(result, '[а-яА-Я]')
         self.assertIn('Риск', BotCommands(DEMO).handle('/compare DEMO-1 DEMO-2'))
+
+    def test_start_code_filter_and_rating_agree(self):
+        for status, expected in [
+            ('Run & Drive', 100), ('RUN/DRIVE', 100), ('Runs and Drives', 100),
+            ('Engine Starts', 60), ('Stationary', 0), ('Not Run & Drive', 0),
+            ('Does not run or drive', 0), ('Run and Drive - NO', 0),
+            ('Runs and Drives?', 0), ('Never starts', 0),
+        ]:
+            with self.subTest(status=status):
+                row = dict(id='sample', title='Example', start_code=status)
+                self.assertEqual(bool(Catalog([row]).find(run_drive=True)), expected == 100)
+                self.assertEqual(rate_car(row)['score'], expected)
 
     def test_routes(self):
         bot = BotCommands(DEMO, 'en')
