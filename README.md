@@ -2,7 +2,7 @@
 
 Compare vehicle auction lots before bidding. Import your own CSV, Excel or JSON file, review damage flags and estimate a maximum bid from your budget. The demo runs locally with Python 3.12 and needs no account or API keys.
 
-[Download v0.2.0](https://github.com/maak3305/SANTEH_AUTO_BOT_Community/archive/refs/tags/v0.2.0.zip) · [Try the web demo](#try-the-web-demo) · [Share feedback on GitHub](https://github.com/maak3305/SANTEH_AUTO_BOT_Community/issues/new?title=Feedback+on+lot+comparison&body=Please+use+synthetic+examples+only.+Omit+VINs%2C+credentials+and+personal+information.%0A%0AWhat+I+tried+%28CLI%2C+dashboard+or+Telegram%29%0A%0AWhat+was+clear+or+confusing%0A%0AWhat+would+help+me+compare+two+lots%0A)
+[Download v0.2.0](https://github.com/maak3305/SANTEH_AUTO_BOT_Community/archive/refs/tags/v0.2.0.zip) · [Open the browser demo](https://maak3305.github.io/SANTEH_AUTO_BOT_Community/) · [Share feedback on GitHub](https://github.com/maak3305/SANTEH_AUTO_BOT_Community/issues/new?title=Feedback+on+lot+comparison&body=Please+use+synthetic+examples+only.+Omit+VINs%2C+credentials+and+personal+information.%0A%0AWhat+I+tried+%28CLI%2C+dashboard+or+Telegram%29%0A%0AWhat+was+clear+or+confusing%0A%0AWhat+would+help+me+compare+two+lots%0A)
 
 ## What does a high score mean?
 
@@ -40,6 +40,10 @@ python community_bot.py --command '/maxbid 15000 500 3 300 1000 400 600 5000 100
 All examples use invented vehicles and sample cost inputs. No network request is performed unless Telegram mode is explicitly selected. Run `python community_bot.py` for interactive terminal mode. All numeric costs must use the same currency. Cost component names reflect the original import route; customs and repair figures are supplied by the user, not computed from assumed legal privileges or tariff tables.
 
 ## Try the web demo
+
+[Open the interactive demo](https://maak3305.github.io/SANTEH_AUTO_BOT_Community/) without installing Python. Choose a sample car, edit the costs and compare the estimated total with your budget. The browser uses three fixed synthetic examples. Bid and repair inputs are separate for each car. Other costs are shared. The demo rounds fees to whole cents and finds the highest bid that fits the budget. It does not submit your entries.
+
+### Run locally with a custom catalog
 
 Run `python community_bot.py --web --lang en` and open [the local dashboard](http://127.0.0.1:8765/).
 Filter by title or Run & Drive. The page shows the first 30 matches. Compare condition
