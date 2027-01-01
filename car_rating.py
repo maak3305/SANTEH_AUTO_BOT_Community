@@ -1,10 +1,16 @@
-"""Keep Python notification ratings identical to the Cloudflare Worker.
+"""Heuristic ratings for the standalone Community Edition.
 
 This is a preliminary condition score, not a market valuation or purchase advice.
 Only available criteria contribute to the denominator; missing AI analysis is not
 treated as a negative finding. Coverage is reported separately.
 """
 import re
+
+
+def is_run_drive(value):
+    """Match complete affirmative auction codes, never a substring of a denial."""
+    code = str(value or "").strip().casefold()
+    return re.fullmatch(r"runs?(?:\s*[/&]\s*|\s+and\s+|\s+)drives?", code) is not None
 
 
 def _number(value):
@@ -116,11 +122,15 @@ def rate_car(car, damage_analysis=None):
         score += points
         details.append(f"пробег +{points:g}/15")
 
-    start = str(car.get("start_code") or "").lower()
+    start = " ".join(str(car.get("start_code") or "").casefold().split())
     if start:
         known += 1
         available_max += 10
-        points = 10 if "run" in start and "drive" in start else 6 if "starts" in start or "runs" in start else 0
+        points = 0
+        if is_run_drive(start):
+            points = 10
+        elif start in {"starts", "runs", "engine starts", "engine runs", "starts only"}:
+            points = 6
         score += points
         details.append(f"статус запуска +{points:g}/10")
 
