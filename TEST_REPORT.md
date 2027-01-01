@@ -1,5 +1,9 @@
 # Verification report
 
+## 0.3.0
+
+54 Python tests passed locally. Run `node tests/catalog.test.cjs` for the standalone browser reader checks. Chromium checks covered 320, 393, 768 and 1280 px widths, sample calculations, language selection, imports, duplicates, persisted favorites, filtering and route totals. The Russian sample report printed to one A4 page. Physical iPhones were not tested.
+
 ## 0.2.0 candidate
 
 Python 3.12.16 on Linux. All 53 tests passed with openpyxl 3.1.5.

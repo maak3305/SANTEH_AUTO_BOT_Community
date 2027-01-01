@@ -14,7 +14,31 @@ const inputs = [
   ['repair','Repairs','Ремонт',1000],['other','Other costs','Прочее',0]
 ];
 let selected = 0;
-const offers = samples.map(row => row.slice(-2));
+const demos=samples.map((r,i)=>({id:'DEMO-'+(i+1),title:r[0],year:r[2],km:r[3],
+  start:r[4]||'',damage:r[5],price:r[9],repair:r[10]}));
+let lots=demos, offers=[], page=0, favoritesOnly=false;
+const storageKey='santeh-favorites-v3';
+let favorites=[];
+try {
+  const saved=localStorage.getItem(storageKey);
+  if(saved) favorites=parseCatalog(saved,false);
+} catch { favorites=[]; }
+const keyOf=lot=>JSON.stringify([lot.id,lot.title,lot.year,lot.km,lot.damage,lot.start]);
+const starred=lot=>favorites.some(f=>keyOf(f)===keyOf(lot));
+function toggleFavorite(lot) {
+  const changed=starred(lot)?favorites.filter(f=>keyOf(f)!==keyOf(lot)):[...favorites.filter(f=>f.id!==lot.id),lot];
+  try {
+    if(changed.length>1000) throw Error();
+    const rows=changed.map(x=>({id:x.id,title:x.title,year:x.year,_mileage_km:x.km,
+      start_code:x.start,primary_damage:x.damage,bid:x.price,repair:x.repair}));
+    if(changed.length) localStorage.setItem(storageKey,JSON.stringify(rows));
+    else localStorage.removeItem(storageKey);
+    favorites=changed;
+    $('status').textContent=t('Favorites saved on this device.','Избранное сохранено на устройстве.');
+    if(favoritesOnly) load(favorites);
+    else cards();
+  } catch { $('status').textContent=t('Cannot save favorites here.','Не удалось сохранить избранное.'); }
+}
 const number = n => n.toLocaleString(ru ? 'ru-RU' : 'en-US');
 const usd = cents => (cents/100).toLocaleString(ru ? 'ru-RU':'en-US',{style:'currency',currency:'USD',currencyDisplay:'narrowSymbol'});
 const translations = [...document.querySelectorAll('[data-ru]')].map(el => [el,el.textContent]);
@@ -35,20 +59,62 @@ function carArt(i) {
     <path d="M17 73h19l4 7H16Z" fill="#fa664a"/><path d="M253 74h21l7 7h-19Z" fill="#fffada"/>
     <path d="M21 87H278" stroke="#fff" opacity=".38"/>${wheels}</svg>`;
 }
+function visible() {
+  return lots.map((x,i)=>i).filter(i=>!$('drive').checked || affirmative(lots[i].start));
+}
+function load(rows) {
+  lots=rows;
+  offers=rows.map(x=>[x.price,x.repair]);
+  $('drive').checked=false;
+  $('stars').setAttribute('aria-pressed',String(favoritesOnly));
+  page=0;
+  choose(rows.length?0:-1);
+}
 function cards() {
-  $('cars').innerHTML = samples.map(([en,russian,year,km,start,damage,damageRu,score,coverage],i) => {
-    if ($('drive').checked && i!==0) return '';
-    const status = start===null ? t('Start unknown','Запуск неизвестен') : i===1 ? t(start,'Не на ходу') : start;
-    return `<button class="car" data-index="${i}" aria-pressed="${selected===i}">
-      <span class="art"><span class="line"><span class="tag">DEMO-0${i+1}</span><span class="check">${selected===i?'✓':''}</span></span>${carArt(i)}</span>
-      <span class="info"><span class="title">${year} · ${t(en,russian)}</span>
-      <span class="facts">${km ? number(km)+t(' km',' км') : t('Mileage unknown','Пробег неизвестен')} · ${status}</span>
-      <span class="metrics"><span>${t('Condition','Оценка')}<b>${score}/100</b></span><span>${t('Coverage','Полнота')}<b>${coverage}%</b></span></span>
-      <span class="damage">${t(damage,damageRu)}</span>
-      <span class="risk ${i===1?'critical':''}">${i===1?t('Critical risk','Критический риск'):t('Unknown risk','Риск неизвестен')}</span></span></button>`;
-  }).join('');
-  $('count').textContent = $('drive').checked?'1/3':'3/3';
-  $('selection').textContent = 'DEMO-0'+(selected+1)+' · '+samples[selected][ru?1:0];
+  const matching=visible();
+  const ids=matching.slice(page*3,page*3+3);
+  $('cars').replaceChildren();
+  $('pager').hidden=matching.length<=3;
+  $('page').textContent=(page+1)+' / '+Math.ceil(matching.length/3);
+  $('back').disabled=page===0;
+  $('next').disabled=(page+1)*3>=matching.length;
+  $('count').textContent=matching.length+'/'+lots.length;
+  $('clear').hidden=!favorites.length;
+  $('stars').textContent=t('★ Favorites','★ Избранное')+' ('+favorites.length+')';
+  for(const el of document.querySelectorAll('.calc,.analysis,.report')) el.hidden=!ids.length;
+  if(!ids.length) {
+    $('cars').textContent=t('No matches. Try Samples or change the filter.','Нет лотов. Открой примеры или измени фильтр.');
+    return;
+  }
+  for(const i of ids) {
+    const lot=lots[i], info=assess(lot);
+    const demo=lots===demos;
+    const name=demo && ru?samples[i][1]:lot.title;
+    const start=demo && ru && i===1?'Не на ходу':lot.start;
+    const damage=demo && ru?samples[i][6]:lot.damage;
+    const div=document.createElement('div');
+    div.className='tile';
+    div.innerHTML=`<button class="car" data-index="${i}" aria-pressed="${selected===i}">
+      <span class="art"><span class="line"><span class="tag"></span><span class="check">${selected===i?'✓':''}</span></span>${carArt(demo?i:0)}</span>
+      <span class="info"><span class="title"></span><span class="facts"></span>
+      <span class="metrics"><span>${t('Condition','Оценка')}<b>${info.score??'—'}/100</b></span><span>${t('Coverage','Полнота')}<b>${info.coverage}%</b></span></span>
+      <span class="damage"></span><span class="risk ${info.level>=2?'critical':''}"></span></span></button>
+      <button class="star" data-favorite="${i}" aria-pressed="${starred(lot)}">${starred(lot)?'★':'☆'}</button>`;
+    // All imported strings are written as text, never as markup.
+    const put=(cls,value)=>div.querySelector('.'+cls).textContent=value;
+    put('tag',lot.id);
+    put('title',[lot.year,name].filter(Boolean).join(' · '));
+    put('facts',(lot.km!=null?number(lot.km)+t(' km',' км'):t('Mileage unknown','Пробег неизвестен'))+' · '+(start||t('Start unknown','Запуск неизвестен')));
+    put('damage',damage||t('Damage unknown','Повреждения неизвестны'));
+    const levels=[t('Unknown risk','Риск неизвестен'),t('Review','Проверить'),t('High risk','Высокий риск'),t('Critical risk','Критический риск')];
+    put('risk',[levels[info.level],...info.flags.map(pair=>t(...pair))].join(' · '));
+    div.querySelector('.star').setAttribute('aria-label',t('Favorite ','В избранное ')+lot.id);
+    $('cars').append(div);
+    if(i===selected) {
+      $('selection').textContent=lot.id+' · '+name;
+      $('lotTitle').textContent=name;
+    }
+  }
 }
 function calculate() {
   const valid = inputs.every(([key]) => $(key).validity.valid);
@@ -73,17 +139,19 @@ function calculate() {
     :!feasible?t('Fixed costs alone exceed your budget.','Даже без ставки расходы выше бюджета.')
     :t('Including the auction fee on your bid.','С учётом комиссии от ставки.');
   $('message').classList.toggle('warn',!feasible);
+  breakdown(valid,read,total,cost);
   $('balance').classList.toggle('warn',valid && total>budget);
 }
 function choose(index) {
   selected=index;
-  [$('price').value,$('repair').value]=offers[index];
+  if(index>=0) [$('price').value,$('repair').value]=offers[index];
   cards();
   calculate();
 }
 function render() {
   document.documentElement.lang=ru?'ru':'en';
   document.title=t('Compare auction lots','Сравнение лотов')+' · SANTEH Auto';
+  routeLabels();
   translations.forEach(([el,en])=>el.textContent=t(en,el.dataset.ru));
   $('lang').textContent=t('RU','EN');
   $('cars').ariaLabel=t('Lots','Лоты');
@@ -96,17 +164,91 @@ $('lang').onclick=()=>{ru=!ru;render()};
 $('cars').onclick=e=>{
   const card=e.target.closest('button');
   if(!card) return;
+  if(card.dataset.favorite!==undefined) return toggleFavorite(lots[Number(card.dataset.favorite)]);
   choose(Number(card.dataset.index));
   document.querySelector('.car[aria-pressed=true]').focus({preventScroll:true});
 };
-$('drive').onchange=()=>choose($('drive').checked?0:selected);
+$('drive').onchange=()=>{page=0;choose(visible()[0]??-1)};
 $('fields').oninput=()=>{
-  offers[selected]=[$('price').value,$('repair').value];
+  if(selected>=0) offers[selected]=[$('price').value,$('repair').value];
   calculate();
 };
 $('reset').onclick=()=>{
   inputs.forEach(([key,,,value])=>$(key).value=value);
-  samples.forEach((s,i)=>offers[i]=s.slice(-2));
+  offers=lots.map(x=>[x.price,x.repair]);
+  makeRoutes();
   choose(selected);
 };
+$('back').onclick=()=>choose(visible()[--page*3]);
+$('next').onclick=()=>choose(visible()[++page*3]);
+$('demo').onclick=()=>{favoritesOnly=false;catalog=demos;$('status').textContent='';load(demos)};
+$('stars').onclick=()=>{
+  favoritesOnly=!favoritesOnly;
+  load(favoritesOnly?favorites:catalog);
+};
+$('clear').onclick=()=>{
+  if(!confirm(t('Remove all saved lots?','Удалить все сохранённые лоты?'))) return;
+  localStorage.removeItem(storageKey);
+  favorites=[];
+  if(favoritesOnly) load(favorites);
+  else cards();
+  $('status').textContent='';
+};
+let catalog=demos;
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const file=$('file').files[0];
+  if(!file) return;
+  $('file').value='';
+  try {
+    if(file.size>2097152 || !/\.(csv|json)$/i.test(file.name)) throw Error();
+    catalog=parseCatalog(await file.text(),/\.csv$/i.test(file.name));
+    favoritesOnly=false;
+    load(catalog);
+    $('status').textContent=t('Imported lots · ','Загружено лотов · ')+catalog.length;
+  } catch {
+    $('status').textContent=t('Check CSV or JSON. Use unique id and title, up to 1,000 rows and 2 MiB.','Проверь CSV или JSON. Нужны уникальный id и поле title, до 1 000 строк и 2 МиБ.');
+  }
+};
+$('pdf').onclick=()=>window.print();
+function makeRoutes() {
+  $('routes').innerHTML=['Poland','Belarus'].map((country,i)=>`<div class="route">
+    <label><span></span><input maxlength="32" required value="${country}"></label>
+    <label><span></span><input type="number" min="0" max="10000000" step=".01" required value="${i?2300:1550}"></label>
+    <label><span></span><input type="number" min="0" max="10000000" step=".01" required value="${i?5000:5400}"></label>
+    <b></b></div>`).join('');
+  routeLabels();
+}
+function routeLabels(){
+  const labels=[t('Destination','Страна'),t('Shipping','Доставка'),t('Customs','Таможня')];
+  document.querySelectorAll('.route span').forEach((el,i)=>el.textContent=labels[i%3]);
+}
+function breakdown(valid,read,total,cost) {
+  $('chart').replaceChildren();
+  $('pdf').disabled=!valid;
+  if(valid) {
+    const values=[['price',read('price')],['fee',read('fee')+total-cost(0)-read('price')],
+      ...['shipping','customs','repair','other'].map(k=>[k,read(k)])];
+    for(const [key,value] of values) {
+      const row=document.createElement('div');
+      row.className='bar';
+      const label=key==='fee'?t('Fees','Сборы'):$(key+'Label').textContent;
+      row.innerHTML=`<span>${label}</span><meter min="0" max="${total||1}" value="${value}" aria-label="${label}"></meter><b>${usd(value)}</b>`;
+      $('chart').append(row);
+    }
+  }
+  const totals=[...document.querySelectorAll('.route')].map(row=>{
+    const [country,shipping,customs]=row.querySelectorAll('input');
+    const ok=valid && country.value.trim() && shipping.validity.valid && customs.validity.valid;
+    const amount=ok?total-read('shipping')-read('customs')+Math.round(shipping.valueAsNumber*100)+Math.round(customs.valueAsNumber*100):null;
+    row.querySelector('b').textContent=ok?usd(amount):'—';
+    return amount;
+  });
+  $('difference').textContent=totals.includes(null)?t('Check amounts and destinations.','Проверь суммы и направления.'):
+    t('Difference at your bid · ','Разница при твоей ставке · ')+usd(Math.abs(totals[0]-totals[1]));
+  $('pdf').disabled=!valid || totals.includes(null);
+}
+$('routes').oninput=calculate;
+makeRoutes();
+load(demos);
 render();

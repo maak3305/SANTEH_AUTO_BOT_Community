@@ -2,7 +2,7 @@
 
 Compare vehicle auction lots before bidding. Import your own CSV, Excel or JSON file, review damage flags and estimate a maximum bid from your budget. The demo runs locally with Python 3.12 and needs no account or API keys.
 
-[Download v0.2.0](https://github.com/maak3305/SANTEH_AUTO_BOT_Community/archive/refs/tags/v0.2.0.zip) · [Open the browser demo](https://maak3305.github.io/SANTEH_AUTO_BOT_Community/) · [Share feedback on GitHub](https://github.com/maak3305/SANTEH_AUTO_BOT_Community/issues/new?title=Feedback+on+lot+comparison&body=Please+use+synthetic+examples+only.+Omit+VINs%2C+credentials+and+personal+information.%0A%0AWhat+I+tried+%28CLI%2C+dashboard+or+Telegram%29%0A%0AWhat+was+clear+or+confusing%0A%0AWhat+would+help+me+compare+two+lots%0A)
+[Download latest release](https://github.com/maak3305/SANTEH_AUTO_BOT_Community/releases/latest) · [Open the browser demo](https://maak3305.github.io/SANTEH_AUTO_BOT_Community/) · [Share feedback on GitHub](https://github.com/maak3305/SANTEH_AUTO_BOT_Community/issues/new?title=Feedback+on+lot+comparison&body=Please+use+synthetic+examples+only.+Omit+VINs%2C+credentials+and+personal+information.%0A%0AWhat+I+tried+%28CLI%2C+dashboard+or+Telegram%29%0A%0AWhat+was+clear+or+confusing%0A%0AWhat+would+help+me+compare+two+lots%0A)
 
 ## What does a high score mean?
 
@@ -41,7 +41,14 @@ All examples use invented vehicles and sample cost inputs. No network request is
 
 ## Try the web demo
 
-[Open the interactive demo](https://maak3305.github.io/SANTEH_AUTO_BOT_Community/) without installing Python. Choose a sample car, edit the costs and compare the estimated total with your budget. The browser uses three fixed synthetic examples. Bid and repair inputs are separate for each car. Other costs are shared. The demo rounds fees to whole cents and finds the highest bid that fits the budget. It does not submit your entries.
+[Open the interactive demo](https://maak3305.github.io/SANTEH_AUTO_BOT_Community/) without installing Python. Choose a sample car, edit the costs and compare the estimated total with your budget. Start with the three synthetic lots or import a [CSV file](docs/sample.csv) or JSON array of your own. No catalog data is transmitted by the app. Use a private device if you save favorites.
+
+- Use UTF-8, up to 2 MiB and 1,000 records. Each record needs a unique text `id` and a `title`. Optional fields are `year`, `_mileage_km`, `start_code`, `primary_damage`, `loss_type`, `bid` and `repair`. Use plain USD amounts. Missing bid and repair amounts default to zero, so enter estimates before relying on a total. For Excel files use the local Python reader.
+- Star a lot to save the imported record in this browser. Saving another lot with the same ID replaces that favorite. Clear favorites before leaving a shared device. Temporary calculator edits are not saved.
+- The calculator rounds the percentage fee to cents and finds the highest affordable cent. The route comparison replaces shipping and customs in the current total with the two sets of manual quotes. Route names do not select tariffs.
+- Use **Print / PDF** and choose your device's Save as PDF option. The report includes the selected lot, your costs and both route totals.
+
+The browser flags keywords in English and Russian. These screening rules can miss damage or misinterpret negation. Check disclosures independently. The illustrations are generic. The separate Python toolkit has its own risk rules and optional Telegram mode.
 
 ### Run locally with a custom catalog
 
