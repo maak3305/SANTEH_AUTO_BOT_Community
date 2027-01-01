@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — 2027-01-01
+
+- Import local CSV and JSON files, page through lots, filter and save favorites on this device.
+- Compare two editable destinations using entered shipping and customs quotes.
+- Inspect cost bars and additional damage flags. Print a report or use the browser PDF option.
+- Keep the same offline Python commands and optional Excel reader.
+
 ## 0.2.0 — 2027-01-01
 
 - Filter and score only affirmative Run and Drive codes. Negated descriptions no longer earn start points.
