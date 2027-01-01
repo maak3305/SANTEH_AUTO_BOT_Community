@@ -2,11 +2,18 @@
 
 A standalone vehicle-auction screening assistant derived from the SANTEH_AUTO_BOT project. This edition uses an offline, user-supplied JSON catalog; it has no dependency on the maintainer's Telegram, Apify, Gemini, Cloudflare or GitHub credentials. The command engine runs locally, or responds to its own Telegram owner when explicitly enabled.
 
-**Status:** Community release candidate prepared for MIT licensing. The original production repository is separate and unchanged. No external usage or contribution metrics have been established.
+**Status:** Early public release (MIT). This is an independently runnable edition, not a hosted service. The original production system is separate. External usage has not yet been established. Start with the synthetic offline catalog below.
 
 ## Quick start (offline)
 
-Python 3.12; standard library only. Unpack the archive, open a terminal in its root and run:
+Python 3.12; standard library only. Clone this repository or download its source ZIP, then open a terminal in the project root and run:
+
+```sh
+git clone https://github.com/maak3305/SANTEH_AUTO_BOT_Community.git
+cd SANTEH_AUTO_BOT_Community
+```
+
+Run the following examples (commands and output are currently in Russian):
 
 ```sh
 python community_bot.py --command '/cars'
@@ -51,7 +58,7 @@ No dependency installation or CI service is required. The demo and tests run wit
 
 ## Release and contributions
 
-This Community Edition is prepared for the MIT license (see `LICENSE`). It contains only the code and synthetic example data included in this repository; it does not license or publish the separate private production repository. Contributions should include a reproducible test and must not contain credentials or private data.
+This Community Edition is distributed under the MIT license (see `LICENSE`). It contains only the code and synthetic example data included in this repository; it does not license or publish the separate private production repository. Contributions are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Please include a reproducible test with synthetic data. Report security issues as described in [SECURITY.md](SECURITY.md). See the [verification report](TEST_REPORT.md) for what was and was not tested.
 
 ## License
 
