@@ -1,8 +1,21 @@
 # SANTEH Auto Bot — Community Edition
 
-A standalone vehicle-auction screening assistant derived from the SANTEH_AUTO_BOT project. This edition uses an offline, user-supplied JSON, CSV or XLSX catalog; it has no dependency on the maintainer's Telegram, Apify, Gemini, Cloudflare or GitHub credentials. The command engine runs locally, or responds to its own Telegram owner when explicitly enabled.
+Compare vehicle auction lots before bidding. Import your own CSV, Excel or JSON file, review damage flags and estimate a maximum bid from your budget. The demo runs locally with Python 3.12 and needs no account or API keys.
 
-**Status:** Early public release (MIT). This is an independently runnable edition, not a hosted service. The original production system is separate. External usage has not yet been established. Start with the synthetic offline catalog below.
+[Download v0.2.0](https://github.com/maak3305/SANTEH_AUTO_BOT_Community/archive/refs/tags/v0.2.0.zip) · [Try the web demo](#try-the-web-demo) · [Share feedback on GitHub](https://github.com/maak3305/SANTEH_AUTO_BOT_Community/issues/new?title=Feedback+on+lot+comparison&body=Please+use+synthetic+examples+only.+Omit+VINs%2C+credentials+and+personal+information.%0A%0AWhat+I+tried+%28CLI%2C+dashboard+or+Telegram%29%0A%0AWhat+was+clear+or+confusing%0A%0AWhat+would+help+me+compare+two+lots%0A)
+
+## What does a high score mean?
+
+Here is a comparison from the [synthetic sample catalog](examples/catalog.json).
+
+| Lot | Mileage | Reported damage | Condition | Data coverage | Risk |
+| --- | ---: | --- | ---: | ---: | --- |
+| DEMO-1 · Example Sedan | 60,000 km | Minor dents | 96/100 | 67% | Unknown |
+| DEMO-2 · Example SUV | 120,000 km | Flood | 47/100 | 67% | Critical |
+
+The sedan scores 96/100 on known criteria, but only four of six fields are available. Its risk is unknown. The SUV has both a flood disclosure and a stationary status. Neither score is a probability or a substitute for inspection.
+
+This early MIT release runs independently of the original production system. The optional Telegram mode uses your own bot. External adoption has not yet been established.
 
 ## Quick start (offline)
 
