@@ -4,7 +4,7 @@ Use Python 3.12. Run the core suite from the repository root with
 `python -S -m unittest discover -s tests`. The Excel test skips without openpyxl.
 For full coverage use a virtual environment, install `requirements-excel.txt`
 and run `python -m unittest discover -s tests`. Telegram tests use mocks.
-The CircleCI workflow runs both suites on a small Docker executor when the project is connected.
+The CircleCI workflow runs both suites on a small Docker executor and checks the image in a separate remote Docker job.
 
 ## Adding a catalog source
 

@@ -5,8 +5,9 @@
 Python 3.12.16 on Linux. All 53 tests passed with openpyxl 3.1.5.
 With site packages disabled, 52 passed and the optional Excel test skipped.
 The HTTP test starts a temporary loopback server and requests HTML and JSON.
-The Docker recipe and CircleCI configuration were checked locally without
-building an image or running hosted CI. No live Telegram calls.
+CircleCI passed both Python suites on 4fab899. The separate container job builds
+the image and checks the CLI without runtime networking. Check the commit status
+for the result of each job. No live Telegram calls.
 
 ## 0.1.0
 

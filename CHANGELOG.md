@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 — unreleased
+## 0.2.0 — 2027-01-01
 
 - Filter and score only affirmative Run and Drive codes. Negated descriptions no longer earn start points.
 - English and Russian commands, side-by-side catalog cards, read-only local JSON API.
