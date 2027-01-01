@@ -32,3 +32,10 @@ See [contributing](CONTRIBUTING.md) and [security](SECURITY.md).
 2. Run `sh scripts/check-docker.sh` to build and test the CLI image with networking disabled at runtime. Check that the build context excludes local data.
 3. Record results in TEST_REPORT.md and update CHANGELOG.md.
 4. After merge, create a GitHub Release from the verified main commit, tag it with the version and include limitations.
+
+## Bilingual GitHub Pages
+
+Edit the English HTML in docs/index.html. Keep the Russian copy in data-ru
+attributes for plain text labels and in scripts/localize.py for metadata.
+Run `python scripts/localize.py` to refresh docs/ru.html before committing.
+The Python suite checks both URLs, the sitemap and the generated page.

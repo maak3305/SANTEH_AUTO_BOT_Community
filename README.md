@@ -2,7 +2,7 @@
 
 Compare vehicle auction lots before bidding. Import your own CSV, Excel or JSON file, review damage flags and estimate a maximum bid from your budget. The demo runs locally with Python 3.12 and needs no account or API keys.
 
-[Download latest release](https://github.com/maak3305/SANTEH_AUTO_BOT_Community/releases/latest) · [Open the browser demo](https://maak3305.github.io/SANTEH_AUTO_BOT_Community/) · [Share feedback on GitHub](https://github.com/maak3305/SANTEH_AUTO_BOT_Community/issues/new?title=Feedback+on+lot+comparison&body=Please+use+synthetic+examples+only.+Omit+VINs%2C+credentials+and+personal+information.%0A%0AWhat+I+tried+%28CLI%2C+dashboard+or+Telegram%29%0A%0AWhat+was+clear+or+confusing%0A%0AWhat+would+help+me+compare+two+lots%0A)
+[Download latest release](https://github.com/maak3305/SANTEH_AUTO_BOT_Community/releases/latest) · [Калькулятор на русском](https://maak3305.github.io/SANTEH_AUTO_BOT_Community/ru.html) · [Open the browser demo](https://maak3305.github.io/SANTEH_AUTO_BOT_Community/) · [Share feedback on GitHub](https://github.com/maak3305/SANTEH_AUTO_BOT_Community/issues/new?title=Feedback+on+lot+comparison&body=Please+use+synthetic+examples+only.+Omit+VINs%2C+credentials+and+personal+information.%0A%0AWhat+I+tried+%28CLI%2C+dashboard+or+Telegram%29%0A%0AWhat+was+clear+or+confusing%0A%0AWhat+would+help+me+compare+two+lots%0A)
 
 ## What does a high score mean?
 

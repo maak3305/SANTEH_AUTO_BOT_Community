@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-let ru = navigator.language.toLowerCase().startsWith('ru');
+let ru = document.documentElement.lang === 'ru';
 const t = (en, russian) => ru ? russian : en;
 const samples = [
   ['Sedan','Седан',2020,60000,'Run & Drive','Minor dents','Вмятины',96,67,4000,1000],
@@ -41,7 +41,8 @@ function toggleFavorite(lot) {
 }
 const number = n => n.toLocaleString(ru ? 'ru-RU' : 'en-US');
 const usd = cents => (cents/100).toLocaleString(ru ? 'ru-RU':'en-US',{style:'currency',currency:'USD',currencyDisplay:'narrowSymbol'});
-const translations = [...document.querySelectorAll('[data-ru]')].map(el => [el,el.textContent]);
+const translations = [...document.querySelectorAll('[data-ru],[data-en]')].map(el =>
+  [el, el.dataset.en ?? el.textContent, el.dataset.ru ?? el.textContent]);
 function carArt(i) {
   const colors = ['#b2d8fa','#ffb18e','#b3ddd0'];
   const roof = ['M19 75L29 62 64 58Q90 34 116 33L162 34Q178 35 212 59L268 69 282 81',
@@ -150,17 +151,30 @@ function choose(index) {
 }
 function render() {
   document.documentElement.lang=ru?'ru':'en';
-  document.title=t('Compare auction lots','Сравнение лотов')+' · SANTEH Auto';
+  document.title=t('Car auction bid calculator and import costs | SANTEH Auto',
+    'Калькулятор ставки и расходов на авто из США | SANTEH Auto');
   routeLabels();
-  translations.forEach(([el,en])=>el.textContent=t(en,el.dataset.ru));
+  translations.forEach(([el,en,russian])=>el.textContent=t(en,russian));
   $('lang').textContent=t('RU','EN');
+  $('lang').href=t('ru.html','./');
+  $('lang').hreflang=t('ru','en');
+  document.querySelector('.brand').href=t('./','ru.html');
+  $('back').setAttribute('aria-label',t('Previous','Назад'));
+  $('next').setAttribute('aria-label',t('Next','Далее'));
   $('cars').ariaLabel=t('Lots','Лоты');
   inputs.forEach(([key,en,russian])=>$(key+'Label').textContent=t(en,russian));
   cards();
   calculate();
 }
 $('fields').innerHTML=inputs.map(([key,,,value])=>`<label><span id="${key}Label"></span><input id="${key}" required type="number" inputmode="decimal" min="0" max="${key==='percent'?100:10000000}" step="0.01" value="${value}"></label>`).join('');
-$('lang').onclick=()=>{ru=!ru;render()};
+$('lang').onclick=event=>{
+  if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if(location.protocol !== 'file:') history.replaceState(null,'',$('lang').href);
+  ru=!ru;
+  $('status').textContent='';
+  render();
+};
 $('cars').onclick=e=>{
   const card=e.target.closest('button');
   if(!card) return;
