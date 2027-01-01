@@ -1,0 +1,5 @@
+[
+  {"id":"DEMO-1","title":"Example Sedan","year":2020,"_mileage_km":60000,"start_code":"Run & Drive","primary_damage":"Minor dents"},
+  {"id":"DEMO-2","title":"Example SUV","year":2018,"_mileage_km":120000,"start_code":"Stationary","primary_damage":"Flood"},
+  {"id":"DEMO-3","title":"Example Wagon","year":2019,"primary_damage":"Front end"}
+]
